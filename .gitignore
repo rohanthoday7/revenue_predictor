@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+venv/
+.venv/
+ENV/
+env/
+.Python
+
+# Byte-compiled / optimized / DLL files
+*.so
+
+# Distribution/build
+build/
+dist/
+*.egg-info/
+
+# Pytest
+.pytest_cache/
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Ignore local installer if present
+python-installer.exe

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Results - Revenue Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <style>
+    .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1e3a8a 100%); }
+    .card-hover { transition: box-shadow 0.25s ease, transform 0.25s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 20px -8px rgba(0,0,0,0.15); }
+    .metric-card { border-left-width: 4px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
+    .chart-container { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-radius: 0.75rem; padding: 1.75rem; box-shadow: 0 8px 16px -10px rgba(0,0,0,0.15); }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 antialiased text-slate-800">
+<header class="gradient-bg text-white shadow">
+  <nav class="container mx-auto px-6 py-4">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-chart-line text-xl"></i>
+        <h1 class="text-xl font-semibold tracking-wide">Revenue Analytics</h1>
+      </div>
+      <a href="/" class="text-sm text-white/80 hover:text-white">← Back</a>
+    </div>
+  </nav>
+</header>
+<main class="container mx-auto px-6 py-10">
+  <div class="mb-8">
+    <h2 class="text-3xl font-bold text-gray-900 mb-2">Analysis Results for {{ company_name }}</h2>
+    <p class="text-gray-600"><span class="font-semibold">Industry:</span> {{ industry }} | <span class="font-semibold">Forecast:</span> {{ forecast_period }} months</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="metric-card border-indigo-500 p-4 rounded-lg card-hover">
+      <p class="text-sm text-gray-600">Total Revenue</p>
+      <p class="text-2xl font-bold text-gray-900">{{ total_revenue }}</p>
+    </div>
+    <div class="metric-card border-green-500 p-4 rounded-lg card-hover">
+      <p class="text-sm text-gray-600">Avg Revenue</p>
+      <p class="text-2xl font-bold text-gray-900">{{ avg_revenue }}</p>
+    </div>
+    <div class="metric-card border-blue-500 p-4 rounded-lg card-hover">
+      <p class="text-sm text-gray-600">Total Customers</p>
+      <p class="text-2xl font-bold text-gray-900">{{ customers }}</p>
+    </div>
+    <div class="metric-card border-red-500 p-4 rounded-lg card-hover">
+      <p class="text-sm text-gray-600">Avg Churn Rate</p>
+      <p class="text-2xl font-bold text-gray-900">{{ churn }}</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <div class="chart-container">
+      <h3 class="text-lg font-semibold mb-4">Historical Revenue Trend</h3>
+      <canvas id="historicalChart" height="300"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3 class="text-lg font-semibold mb-4">Revenue Forecast ({{ forecast_period }} Months)</h3>
+      <canvas id="forecastChart" height="300"></canvas>
+    </div>
+    <div class="chart-container lg:col-span-2">
+      <h3 class="text-lg font-semibold mb-4">Historical & Forecasted Revenue</h3>
+      <canvas id="combinedChart" height="250"></canvas>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+    <div class="chart-container">
+      <h3 class="text-lg font-semibold mb-4">Forecast Summary</h3>
+      <div class="p-3 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
+        <span class="font-medium text-gray-700">Average Forecasted Revenue: </span>
+        <span class="text-xl font-bold text-blue-600">{{ forecast_avg }}</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <h3 class="text-lg font-semibold mb-4">Key Insights</h3>
+      <div class="space-y-3">
+        {% for insight in insights %}
+        <div class="flex items-start space-x-3 p-3 bg-amber-50 rounded-lg border-l-4 border-amber-500">
+          <i class="fas fa-lightbulb text-amber-600 mt-1"></i>
+          <p class="text-sm text-gray-800">{{ insight }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="flex space-x-4">
+    <a href="/" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700">
+      <i class="fas fa-arrow-left mr-2"></i>Analyze Another
+    </a>
+  </div>
+</main>
+<footer class="bg-slate-900 text-slate-400 mt-16">
+  <div class="container mx-auto px-6 py-6 text-center text-sm">© 2024 Revenue Analytics Platform</div>
+</footer>
+<script>
+  const chartDates = {{ chart_dates | safe }};
+  const chartRevenue = {{ chart_revenue | safe }};
+  const forecastDates = {{ forecast_dates | safe }};
+  const forecastValues = {{ forecast_values | safe }};
+  const colors = {primary: '#4f46e5', secondary: '#10b981'};
+  
+  if (chartDates.length > 0) {
+    new Chart(document.getElementById('historicalChart'), {
+      type: 'line',
+      data: { labels: chartDates, datasets: [{label: 'Historical', data: chartRevenue, borderColor: colors.primary, backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.4}]},
+      options: {responsive: true, scales: {y: {beginAtZero: true, ticks: {callback: v => '$' + v.toLocaleString()}}}}
+    });
+  }
+  
+  if (forecastDates.length > 0) {
+    new Chart(document.getElementById('forecastChart'), {
+      type: 'bar',
+      data: { labels: forecastDates, datasets: [{label: 'Forecast', data: forecastValues, backgroundColor: colors.secondary}]},
+      options: {responsive: true, scales: {y: {beginAtZero: true, ticks: {callback: v => '$' + v.toLocaleString()}}}}
+    });
+  }
+  
+  if (chartDates.length > 0 && forecastDates.length > 0) {
+    const allDates = [...chartDates, ...forecastDates];
+    const histPad = [...chartRevenue, null];
+    const forecastPad = [null, ...forecastValues];
+    new Chart(document.getElementById('combinedChart'), {
+      type: 'line',
+      data: {
+        labels: allDates,
+        datasets: [
+          {label: 'Historical', data: histPad, borderColor: colors.primary, backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.4},
+          {label: 'Forecast', data: forecastPad, borderColor: colors.secondary, borderDash: [5,5], fill: false, tension: 0.4}
+        ]
+      },
+      options: {responsive: true, scales: {y: {beginAtZero: true, ticks: {callback: v => '$' + v.toLocaleString()}}}}
+    });
+  }
+</script>
+</body>
+</html>

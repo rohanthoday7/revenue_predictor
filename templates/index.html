@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_self">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revenue Analysis Dashboard</title>
+  <meta name="description" content="Company Revenue Analysis and Forecasting Dashboard">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #1e3a8a;     /* Navy */
+      --secondary: #0f766e;   /* Soft green */
+      --accent: #4f46e5;      /* Indigo */
+      --dark: #0f172a;        /* Deep slate */
+      --light: #f8fafc;
+    }
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1e3a8a 100%);
+    }
+
+    .card-hover {
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px -8px rgba(0,0,0,0.15);
+    }
+
+    .metric-card {
+      border-left-width: 4px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .chart-container {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 0.75rem;
+      padding: 1.75rem;
+      box-shadow: 0 8px 16px -10px rgba(0,0,0,0.15);
+    }
+
+    input, select {
+      background-color: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      box-shadow: 0 0 0 2px rgba(79,70,229,0.25);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gray-50 antialiased text-slate-800 leading-relaxed">
+
+<!-- Navigation -->
+<header class="gradient-bg text-white shadow">
+  <nav class="container mx-auto px-6 py-4">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-chart-line text-xl"></i>
+        <h1 class="text-xl font-semibold tracking-wide">Revenue Analytics</h1>
+      </div>
+      <ul id="nav-list" class="flex space-x-6 text-sm"></ul>
+    </div>
+  </nav>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto px-6 py-10">
+
+  <!-- Header -->
+  <div class="mb-10">
+    <h2 class="text-2xl font-semibold text-gray-900 mb-1">
+      Company Revenue Analysis & Forecasting
+    </h2>
+    <p class="text-gray-500 text-sm">
+      Upload company data to generate forecasts, insights, and recommendations
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- Left Column -->
+    <div class="lg:col-span-1">
+
+      <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+          <i class="fas fa-upload mr-3 text-indigo-500"></i>
+          Upload Company Data
+        </h3>
+
+        <form id="analysis-form" action="/analyze" method="POST" enctype="multipart/form-data" class="space-y-6">
+
+          <div class="space-y-4">
+            <h4 class="font-medium text-gray-700">Company Information</h4>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 mb-1">Company Name</label>
+              <input type="text" name="company_name" required
+                class="w-full px-4 py-2 border rounded-lg">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 mb-1">Industry</label>
+              <select name="industry" required class="w-full px-4 py-2 border rounded-lg">
+                <option value="">Select industry</option>
+                <option>Technology</option>
+                <option>Retail</option>
+                <option>Finance</option>
+                <option>Healthcare</option>
+                <option>Manufacturing</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-medium text-gray-700">Forecast Period</h4>
+            <div class="flex space-x-6 text-sm">
+              <label><input type="radio" name="forecast_period" value="6" checked> 6 Months</label>
+              <label><input type="radio" name="forecast_period" value="12"> 12 Months</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-600 mb-2">CSV Upload</label>
+            <div class="border-2 border-dashed rounded-lg p-6 text-center text-gray-500">
+              <i class="fas fa-file-csv text-3xl mb-2"></i>
+              <input id="file-upload" name="csv_file" type="file" accept=".csv" required class="hidden">
+              <label for="file-upload" class="cursor-pointer text-indigo-600 font-medium">
+                Click to upload CSV
+              </label>
+              <p class="text-xs mt-2">Max 10MB · Required columns listed below</p>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full gradient-bg text-white font-semibold py-3 rounded-lg tracking-wide">
+            Generate Analysis
+          </button>
+
+        </form>
+      </div>
+
+      <div class="mt-6 bg-indigo-50 border border-indigo-200 rounded-xl p-5">
+        <h4 class="font-semibold text-indigo-800 mb-3">Data Requirements</h4>
+        <ul id="requirements-list" class="space-y-2 text-sm text-indigo-700">
+          <li><i class="fas fa-check-circle mr-2"></i>Date (YYYY-MM-DD format)</li>
+          <li><i class="fas fa-check-circle mr-2"></i>Revenue (numeric)</li>
+          <li><i class="fas fa-check-circle mr-2"></i>Customers (numeric)</li>
+          <li><i class="fas fa-check-circle mr-2"></i>Customer_Churn (percentage)</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="lg:col-span-2">
+
+      <h3 class="text-lg font-semibold mb-4">Sample Dashboard Preview</h3>
+      <div id="metrics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        <div class="metric-card border-indigo-500 p-4 rounded-lg card-hover">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-600">Total Revenue</p>
+              <p class="text-2xl font-bold text-gray-900">$2.4M</p>
+            </div>
+            <i class="fas fa-dollar-sign text-indigo-500 text-xl"></i>
+          </div>
+        </div>
+        <div class="metric-card border-green-500 p-4 rounded-lg card-hover">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-600">Avg Revenue</p>
+              <p class="text-2xl font-bold text-gray-900">$85K</p>
+            </div>
+            <i class="fas fa-chart-line text-green-500 text-xl"></i>
+          </div>
+        </div>
+        <div class="metric-card border-blue-500 p-4 rounded-lg card-hover">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-600">Total Customers</p>
+              <p class="text-2xl font-bold text-gray-900">28,450</p>
+            </div>
+            <i class="fas fa-users text-blue-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-8">
+
+        <div class="chart-container">
+          <h4 class="text-lg font-semibold mb-4">Revenue Forecast</h4>
+          <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+            <div class="text-center">
+              <i class="fas fa-chart-area text-4xl mb-2"></i>
+              <p>Chart will appear after data upload</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <h4 class="text-lg font-semibold mb-4">Business Insights</h4>
+          <div id="insights-list" class="space-y-4">
+            <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+              <i class="fas fa-lightbulb text-blue-500 mt-1"></i>
+              <div>
+                <p class="text-sm font-medium text-blue-800">Revenue Trend</p>
+                <p class="text-sm text-blue-700">Upload data to see revenue trend analysis</p>
+              </div>
+            </div>
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+              <i class="fas fa-users text-green-500 mt-1"></i>
+              <div>
+                <p class="text-sm font-medium text-green-800">Customer Insights</p>
+                <p class="text-sm text-green-700">Get insights on customer behavior and churn</p>
+              </div>
+            </div>
+            <div class="flex items-start space-x-3 p-3 bg-purple-50 rounded-lg">
+              <i class="fas fa-chart-pie text-purple-500 mt-1"></i>
+              <div>
+                <p class="text-sm font-medium text-purple-800">Forecasting</p>
+                <p class="text-sm text-purple-700">Generate 6-12 month revenue forecasts</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="bg-slate-900 text-slate-400 mt-16">
+  <div class="container mx-auto px-6 py-6 text-center text-sm">
+    © 2024 Revenue Analytics Platform
+  </div>
+</footer>
+
+<script>
+  // Sample data population for demo
+  document.addEventListener('DOMContentLoaded', function() {
+    // The page now has sample metrics and insights visible
+  });
+</script>
+
+</body>
+</html>
